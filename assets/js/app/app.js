@@ -19,6 +19,7 @@ import { MOB_INFO } from './config.js';
 import { setupControls, setupMapFit, setupResizers } from './controls.js';
 import { PythonEngine } from './engine.js';
 import { asset, configure, env, hostElement, store } from './env.js';
+import { describeError } from './error-text.js';
 import { Notebook } from './notebook.js';
 import { Player } from './player.js';
 import { setupSoundPrimer } from './sound.js';
@@ -284,9 +285,11 @@ export function createWorldApp({
                     state.print_data.forEach((line) => terminal.append(line));
                     const error = result.error;
                     if (error) {
-                        terminal.append(`${error.name}: ${error.message}`, {
-                            error: true,
-                        });
+                        // 한국어 풀이가 있는 파이썬 오류는 풀이를 먼저 (assets/js/app/error-text.js)
+                        const text = describeError(error);
+                        if (text.plain)
+                            terminal.append(text.title, { error: true });
+                        terminal.append(text.original, { error: true });
                         const cell =
                             notebook.cells[
                                 Number(error.file?.replace('셀 ', '')) - 1

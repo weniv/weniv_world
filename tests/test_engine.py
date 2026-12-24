@@ -208,6 +208,19 @@ class ErrorAndInputTest(unittest.TestCase):
         self.assertIn("<셀 1>", r["error"]["traceback"])
         self.assertNotIn("runner.py", r["error"]["traceback"])
 
+    def test_python_error_hint_is_korean_explanation(self):
+        # 화면은 hint(한국어 풀이)를 첫 줄로 보이고 영어 원문은 '자세히 보기'로 내린다.
+        # 그래서 영어 원문에만 있던 정보(없는 이름, 비슷한 이름)가 hint에 한국어로 들어 있어야 한다
+        r = run("mvoe()")
+        hint = r["error"]["hint"]
+        self.assertTrue(hint.startswith("'mvoe' 이름을 찾을 수 없어요."))
+        self.assertIn("비슷한 이름이 있어요: 'move'", hint)
+        self.assertNotIn("Did you mean", hint)
+        r = run("x = []\nx.apend(1)")
+        self.assertEqual(r["error"]["name"], "AttributeError")
+        self.assertIn("'append'", r["error"]["hint"])
+        self.assertNotIn("Did you mean", r["error"]["hint"])
+
     def test_error_in_function_from_other_cell(self):
         run("def go():\n    turn_left()\n    move()", label="셀 1")
         r = run("go()", label="셀 2")

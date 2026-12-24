@@ -3,7 +3,7 @@
 import { parser } from '../parser.js';
 import { notifyHost } from './embed.js';
 import { asset, resolveAsset, store as storage } from './env.js';
-import { gradeDetail, gradingContext } from './grading.js';
+import { gradeDetail, gradingContext, mismatchNotes } from './grading.js';
 import { showResultDialog, toast } from './ui.js';
 
 const dataUrl = (file) => asset(`data/story/${file}`);
@@ -241,6 +241,9 @@ export class StoryManager {
                 `${error.file ?? '셀'}${error.line ? ` ${error.line}번째 줄` : ''}에서 오류가 났습니다. ${error.name}: ${error.message}`,
             );
         }
+
+        // 틀렸으면 말한·출력한 내용을 보여 줘 임무 글과 견줄 수 있게 합니다 (쉼표 하나 차이로 막히는 일이 있었습니다)
+        if (!passed) notes.push(...mismatchNotes(this.solutions[index] || {}, ctx));
 
         if (passed) {
             storage.set(`${index}_check`, '정답');

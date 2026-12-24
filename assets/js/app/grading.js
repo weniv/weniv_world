@@ -94,5 +94,36 @@ export const gradeDetail = (solution, ctx) =>
         ok: check.test(solution[check.key], ctx),
     }));
 
+// 말하기·출력이 틀렸을 때 학습자가 자기 결과를 임무 글과 견줄 수 있게, 실제로 나온 내용을 보여 줍니다.
+// 정답 값은 보여 주지 않고(위 CHECKS 설명), 쉼표·띄어쓰기·느낌표 같은 작은 차이를 스스로 찾게 돕습니다.
+const MAX_SHOWN = 3;
+const clip = (text) => {
+    const line = String(text);
+    return line.length > 40 ? `${line.slice(0, 40)}…` : line;
+};
+const quoted = (lines) => {
+    const shown = lines.slice(-MAX_SHOWN).map((line) => `"${clip(line)}"`);
+    return (lines.length > MAX_SHOWN ? '… ' : '') + shown.join(', ');
+};
+
+// 틀린 항목에 대한 안내 글: [문장]
+export const mismatchNotes = (solution, ctx) => {
+    const notes = [];
+    for (const [key, name, lines] of [
+        ['say_data', 'say로 말한', ctx.say_data],
+        ['print_data', 'print로 출력한', ctx.print_data],
+    ]) {
+        if (!(key in solution)) continue;
+        const check = CHECKS.find((item) => item.key === key);
+        if (check.test(solution[key], ctx)) continue;
+        notes.push(
+            lines.length
+                ? `${name} 내용: ${quoted(lines)} — 임무 글에 적힌 문장과 쉼표·띄어쓰기·느낌표까지 똑같은지 견줘 보세요.`
+                : `${name} 내용이 없어요. 임무에서 말하라고 한 문장을 ${key === 'say_data' ? 'say' : 'print'}로 실행했는지 확인해 보세요.`,
+        );
+    }
+    return notes;
+};
+
 export const grade = (solution, ctx) =>
     gradeDetail(solution, ctx).every((c) => c.ok);

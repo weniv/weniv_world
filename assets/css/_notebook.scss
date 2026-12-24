@@ -350,6 +350,12 @@
         font-family: variables.$font-code;
         font-weight: 600;
         word-break: break-word;
+
+        // 한국어 풀이를 첫 줄로 보이는 오류(영어 원문은 '자세히 보기'): 코드 글꼴·빨간 글자 대신 읽기 쉬운 본문 글자로 (빨간 테두리가 오류임을 알린다)
+        &.plain {
+            color: var(--ColorSurface);
+            font-family: inherit;
+        }
     }
 
     .cell-error-hint {

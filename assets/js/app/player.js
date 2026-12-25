@@ -5,6 +5,7 @@
 // 기다리지 않습니다. 속도를 바꾸면 다음 동작부터 바로 적용됩니다.
 
 import { CHARACTER_INFO } from './config.js';
+import { describeError } from './error-text.js';
 import { playSound } from './sound.js';
 
 const TIMED = new Set([
@@ -147,18 +148,28 @@ export class Player extends EventTarget {
             case 'alert':
                 if (animate) this.alert(e.message, e.level);
                 break;
-            case 'error':
-                this.terminal.append(`${e.name}: ${e.message}`, {
-                    error: true,
-                });
-                if (e.hint)
-                    this.terminal.append(`힌트: ${e.hint}`, { error: true });
+            case 'error': {
+                // 한국어 풀이가 있는 파이썬 오류는 풀이를 먼저, 영어 원문은 그다음 줄에 (assets/js/app/error-text.js)
+                const text = describeError(e);
+                if (text.plain) {
+                    this.terminal.append(text.title, { error: true });
+                    this.terminal.append(text.original, { error: true });
+                } else {
+                    this.terminal.append(text.original, { error: true });
+                    if (text.hint)
+                        this.terminal.append(`힌트: ${text.hint}`, {
+                            error: true,
+                        });
+                }
                 if (animate)
                     this.alert(
-                        `${e.message}${e.hint ? `\n${e.hint}` : ''}`,
+                        text.plain
+                            ? text.title
+                            : `${e.message}${e.hint ? `\n${e.hint}` : ''}`,
                         'error',
                     );
                 break;
+            }
             case 'cell-output':
                 this.notebook.showOutput(e.cell, e.result);
                 break;

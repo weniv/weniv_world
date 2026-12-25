@@ -20,6 +20,7 @@ import {
 } from '../../vendor/codemirror.js';
 import { addTooltipEvent } from './controls.js';
 import { store } from './env.js';
+import { describeError } from './error-text.js';
 import { toast } from './ui.js';
 
 export const DEFAULT_CODE = `# shift + enter를 눌러 실행해 보세요.
@@ -354,20 +355,24 @@ export class Notebook {
         this.clearOutput(cell);
         if (error) {
             cell.output.classList.add('error');
+            // 한국어 풀이가 있는 파이썬 오류는 풀이를 첫 줄로, 영어 원문은 '자세히 보기'로 (assets/js/app/error-text.js)
+            const text = describeError(error);
             const title = document.createElement('p');
-            title.className = 'cell-error-title';
-            title.textContent = `${error.name}: ${error.message}`;
+            title.className = text.plain
+                ? 'cell-error-title plain'
+                : 'cell-error-title';
+            title.textContent = text.title;
             cell.output.appendChild(title);
-            if (error.hint) {
+            if (text.hint) {
                 const hint = document.createElement('p');
                 hint.className = 'cell-error-hint';
-                hint.textContent = `힌트: ${error.hint}`;
+                hint.textContent = `힌트: ${text.hint}`;
                 cell.output.appendChild(hint);
             }
-            if (error.traceback) {
+            if (text.detail) {
                 const details = document.createElement('details');
                 details.innerHTML = '<summary>자세히 보기</summary><pre></pre>';
-                details.querySelector('pre').textContent = error.traceback;
+                details.querySelector('pre').textContent = text.detail;
                 cell.output.appendChild(details);
             }
             if (error.line && error.file === this.label(cell)) {

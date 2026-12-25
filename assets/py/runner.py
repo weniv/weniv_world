@@ -16,6 +16,7 @@ import json
 import linecache
 import math
 import random
+import re
 import sys
 import traceback
 import types
@@ -62,6 +63,10 @@ PYTHON_HINTS = {
     "ModuleNotFoundError": "모듈 이름을 확인하세요. 예: from modules import turn_right",
     "ImportError": "가져오려는 이름의 철자를 확인하세요. 예: from modules import turn_right",
 }
+
+
+# 파이썬이 영어 오류 문장 끝에 붙이는 "Did you mean: 'move'?" 를 찾습니다 (한국어 힌트 앞으로 옮겨 보여 줍니다)
+_DID_YOU_MEAN = re.compile(r"Did you mean: '([^']+)'")
 
 
 class _NeedInput(BaseException):
@@ -436,12 +441,19 @@ def _format_error(exc, ns=None):
         message = last[-1] if last else str(exc)
         if message.startswith(name + ":"):
             message = message[len(name) + 1 :].strip()
+        # 화면은 이 힌트(한국어 풀이)를 첫 줄로 보여 주고 영어 원문(message·traceback)은 '자세히 보기'로 내립니다.
+        # 그래서 원문에만 있는 정보(비슷한 이름, 어떤 이름이 없는지)도 힌트에 한국어로 담습니다. 조사가 필요 없는 말투로 씁니다.
         hint = PYTHON_HINTS.get(name, "")
-        if isinstance(exc, NameError) and getattr(exc, "name", None) and "Did you mean" not in message:
+        similar = _DID_YOU_MEAN.search(message)
+        similar = similar.group(1) if similar else None
+        if similar is None and isinstance(exc, NameError) and getattr(exc, "name", None):
             candidates = [k for k in ns if not k.startswith("_")] + dir(builtins)
             close = difflib.get_close_matches(exc.name, candidates, n=1, cutoff=0.6)
-            if close:
-                hint = f"혹시 '{close[0]}'를 쓰려고 했나요? " + hint
+            similar = close[0] if close else None
+        if hint and similar:
+            hint = f"비슷한 이름이 있어요: '{similar}'. " + hint
+        if hint and isinstance(exc, NameError) and getattr(exc, "name", None):
+            hint = f"'{exc.name}' 이름을 찾을 수 없어요. " + hint
 
     # 오류가 난 셀과 줄 (다른 셀에서 정의한 함수 안에서 났을 수도 있습니다)
     line = file = None

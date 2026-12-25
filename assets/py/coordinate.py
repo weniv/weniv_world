@@ -94,19 +94,19 @@ error_message = {
 
 # 오류 해결 힌트 (학습자에게 오류 메시지 아래 한 줄로 보여 줍니다)
 error_hint = {
-    'OutOfWorld': '캐릭터가 바라보는 방향과 위치를 확인하세요. front_is_clear()로 앞이 비었는지 먼저 확인할 수 있습니다.',
-    'FrontIsNotClear': 'front_is_clear()로 앞이 비어 있는지 먼저 확인하세요.',
+    'OutOfWorld': '캐릭터가 바라보는 방향과 위치를 확인하세요. front_is_clear()로 앞이 비었는지 먼저 확인할 수 있습니다. 이미 한 번 실행했다면 월드 초기화 버튼으로 처음 상태로 되돌려 보세요.',
+    'FrontIsNotClear': 'front_is_clear()로 앞이 비어 있는지 먼저 확인하세요. 이미 한 번 실행했다면 월드 초기화 버튼으로 처음 상태로 되돌려 보세요.',
     'InvalidCharacter': '사용할 수 있는 캐릭터 이름은 licat입니다.',
     'CharacterIsNotExist': '월드 초기화 버튼을 눌러 캐릭터를 다시 만드세요.',
     'CharacterIsDead': 'eat("hp-potion")으로 체력을 회복하거나, 월드 초기화 버튼을 눌러 다시 시작하세요.',
-    'ItemIsNotExist': 'on_item()으로 발 아래 아이템이 있는지, item()으로 가진 아이템을 확인하세요.',
+    'ItemIsNotExist': 'on_item()으로 발 아래 아이템이 있는지, item()으로 가진 아이템을 확인하세요. 이미 한 번 실행했다면 월드 초기화 버튼으로 처음 상태로 되돌려 보세요.',
     'AnotherItemIsExist': '같은 칸에는 한 종류의 아이템만 놓을 수 있습니다. 빈 칸에서 put()을 사용하세요.',
     'InvalidItem': "사용할 수 있는 아이템: 'fish-1', 'fish-2', 'fish-3', 'diamond', 'apple', 'goldbar', 'hp-potion', 'mp-potion'",
     'InedibleItem': "먹을 수 있는 아이템은 'hp-potion', 'mp-potion'입니다.",
     'WallIsExist': '앞에 벽이 있습니다. typeof_wall()로 벽의 종류를 확인하고, 문(door)이라면 open_door()로 열 수 있습니다.',
     'CannotOpenWall': 'open_door()는 문(door)에만 사용할 수 있습니다. typeof_wall()로 확인해 보세요.',
     'DoorIsNotExist': 'typeof_wall()이 "door"를 돌려줄 때 open_door()를 사용하세요.',
-    'ObstacleExist': '이동하려는 칸에 다른 캐릭터나 몹이 있습니다. 다른 길로 돌아가거나 attack()으로 공격해 보세요.',
+    'ObstacleExist': '이동하려는 칸에 다른 캐릭터나 몹이 있습니다. 다른 길로 돌아가거나 attack()으로 공격해 보세요. 이미 한 번 실행했다면 월드 초기화 버튼으로 처음 상태로 되돌려 보세요.',
     'MobIsExist': '다른 이름을 사용하세요.',
     'MobIsNotExist': '몹이 이미 쓰러졌거나 삭제되었습니다. mob_data로 현재 몹을 확인하세요.',
     'CharacterIsExist': 'licat은 이미 월드에 있습니다.',

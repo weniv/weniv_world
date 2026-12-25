@@ -37,5 +37,5 @@ move()
 turn_left()
 repeat(2, move)
 pick()
-say('hello world!')
+say('hello, world!')
 ```

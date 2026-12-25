@@ -1859,6 +1859,10 @@ button {
   font-weight: 600;
   word-break: break-word;
 }
+.cell-output .cell-error-title.plain {
+  color: var(--ColorSurface);
+  font-family: inherit;
+}
 .cell-output .cell-error-hint {
   margin-top: 0.4rem;
   color: var(--ColorSurface);
@@ -1917,7 +1921,9 @@ button {
   position: relative;
   display: flex;
   flex-direction: column;
-  flex-grow: 1;
+  /* 남는 자리만 씁니다(flex-basis 0). 내용 길이로 폭을 정하면 터미널에 긴 오류 줄이 찍힐 때 이 칸이 넓어지고
+     스토리 칸이 좁아져 제목이 잘렸습니다. 긴 줄은 터미널 안에서 가로로 움직여 읽습니다. */
+  flex: 1 1 0;
   min-width: 39rem;
   overflow: hidden;
 }
@@ -1959,9 +1965,11 @@ button {
 .world-menu > ul {
   display: flex;
   align-items: center;
-  gap: 1.2rem;
+  /* 월드 칸이 가장 좁아도(min-width 39rem = 390px) 단추 9개가 모두 들어가게 간격을 좁게 잡습니다.
+     예전 간격(1.2rem, 좌우 1.6rem)은 482px가 필요해, 스토리를 열면 오른쪽 [월드, 캐릭터 초기화]·[체력 상태 보기]가 잘렸습니다. */
+  gap: 0.6rem;
   height: 100%;
-  padding: 0 1.6rem;
+  padding: 0 0.7rem;
 }
 .world-menu > ul:not(:last-child) {
   border-right: 1px solid var(--ColorGrayLv2);
